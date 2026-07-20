@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1130">
+<title>Gagen-Abrechnung</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg:        #1a1130;
+    --bg-glow-1: #ff5c8a;
+    --bg-glow-2: #ffc266;
+    --card:      #2a1f4e;
+    --card-2:    #362a63;
+    --stroke:    rgba(255,255,255,0.06);
+    --stroke-2:  rgba(255,255,255,0.12);
+    --text:      #f5ecd7;
+    --text-2:    #b9a8d4;
+    --text-3:    #7c6a9a;
+
+    --self:    #ff6b9d;  /* hot pink - du */
+    --invoice: #4fd1c5;  /* teal    - rechnung */
+    --cash:    #fbbf24;  /* amber   - bar */
+    --tax:     #a78bfa;  /* violet  - steuer */
+    --verein:  #86efac;  /* mint    - verein */
+
+    --self-soft:    rgba(255,107,157,0.16);
+    --invoice-soft: rgba(79,209,197,0.14);
+    --cash-soft:    rgba(251,191,36,0.14);
+    --tax-soft:     rgba(167,139,250,0.16);
+    --verein-soft:  rgba(134,239,172,0.14);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { font-size: 16px; }
+  body {
+    margin: 0; padding: 0; min-height: 100vh;
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse 60% 40% at 15% -5%, rgba(255,92,138,0.22), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 90% 5%, rgba(255,194,102,0.18), transparent 60%),
+      radial-gradient(ellipse 70% 30% at 50% 100%, rgba(79,209,197,0.10), transparent 60%);
+    color: var(--text);
+    font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 17px; line-height: 1.4;
+    letter-spacing: -0.005em;
+    -webkit-font-smoothing: antialiased;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  .wrap { max-width: 660px; margin: 0 auto; padding: 20px 20px 96px; }
+
+  /* Header */
+  header.top { display: flex; align-items: flex-start; justify-content: space-between; padding: 22px 6px 18px; gap: 16px; }
+  header.top h1 {
+    font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.02;
+    margin: 0;
+    background: linear-gradient(120deg, #ffdfa8 10%, var(--self) 55%, #ffb375 95%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  header.top .sub {
+    color: var(--text-2); font-size: 14.5px; margin: 8px 0 0; max-width: 40ch;
+  }
+  header.top .dots {
+    display: inline-flex; gap: 5px; margin-bottom: 6px;
+  }
+  header.top .dot { width: 10px; height: 10px; border-radius: 50%; }
+  header.top .dot.a { background: var(--self); }
+  header.top .dot.b { background: var(--cash); }
+  header.top .dot.c { background: var(--invoice); }
+
+  .share-btn {
+    flex-shrink: 0;
+    background: var(--card); color: var(--text);
+    border: 1px solid var(--stroke-2); border-radius: 999px;
+    padding: 10px 16px 10px 12px; cursor: pointer; font: inherit; font-weight: 600; font-size: 14px;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: transform .14s ease, background .14s ease;
+  }
+  .share-btn:hover { background: var(--card-2); transform: translateY(-1px); }
+  .share-btn:active { transform: translateY(0) scale(0.97); }
+  .share-btn svg { width: 15px; height: 15px; }
+
+  /* Section headers */
+  .section-hdr {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em;
+    color: var(--text-2); padding: 26px 8px 10px;
+  }
+  .section-hdr .emo { font-size: 15px; filter: saturate(1.1); }
+
+  /* Group card */
+  .group {
+    background: var(--card);
+    border: 1px solid var(--stroke);
+    border-radius: 22px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.04);
+    overflow: hidden;
+  }
+
+  /* Row (label / value) */
+  .row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 20px; min-height: 54px;
+  }
+  .row + .row { border-top: 1px solid var(--stroke); }
+  .row .label { color: var(--text); font-weight: 600; font-size: 16px; }
+  .row .val-cluster { margin-left: auto; display: inline-flex; align-items: baseline; gap: 6px; }
+  .row .val-input {
+    background: transparent; border: none; outline: none; color: var(--text);
+    font: inherit; font-weight: 600;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    padding: 0;
+    field-sizing: content;      /* modern browsers: input shrinks to content */
+    min-width: 3ch; max-width: 220px;
+  }
+  .row .val-input.wide { min-width: 12ch; }
+  .row .val-input::placeholder { color: var(--text-3); font-weight: 500; }
+  .row .unit { color: var(--text-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .row input[type=date] {
+    color-scheme: dark;
+    text-align: right;
+  }
+
+  /* Person row */
+  .person-row {
+    display: grid;
+    grid-template-columns: 40px 1fr auto auto auto;
+    gap: 12px; align-items: center;
+    padding: 12px 16px 12px 18px; min-height: 62px;
+  }
+  @media (max-width: 520px) {
+    .person-row { grid-template-columns: 40px 1fr auto; grid-row-gap: 8px; }
+    .person-row .share-cluster { grid-column: 3; grid-row: 1; }
+    .person-row .segmented, .person-row .badge-self { grid-column: 2 / 4; grid-row: 2; justify-self: start; }
+    .person-row .del-btn { grid-column: 3; grid-row: 2; justify-self: end; }
+  }
+
+  /* Per-person share (%) */
+  .share-cluster {
+    display: inline-flex; align-items: baseline; gap: 3px;
+    padding: 5px 10px; border-radius: 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--stroke);
+    transition: border-color .14s ease, background .14s ease;
+  }
+  .share-cluster:focus-within {
+    border-color: var(--verein);
+    background: rgba(134,239,172,0.06);
+  }
+  .share-input {
+    background: transparent; border: none; outline: none;
+    color: var(--text); font: inherit; font-weight: 700; font-size: 14.5px;
+    text-align: right; font-variant-numeric: tabular-nums;
+    padding: 0; field-sizing: content; min-width: 3ch; max-width: 6ch;
+  }
+  .share-input::-webkit-inner-spin-button, .share-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .share-unit { color: var(--text-2); font-size: 12.5px; font-weight: 700; }
+
+  /* Share sum indicator row */
+  .share-sum-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 20px; min-height: 46px;
+    border-top: 1px solid var(--stroke);
+    color: var(--text-3); font-size: 13.5px; font-weight: 500;
+  }
+  .share-sum-row strong { font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+  .share-sum-row.warn { color: var(--cash); background: rgba(251,191,36,0.06); }
+  .share-sum-row.warn strong { color: var(--cash); }
+  .share-sum-row .link-btn {
+    margin-left: auto;
+    background: transparent; border: 1px dashed rgba(134,239,172,0.4);
+    color: var(--verein); font: inherit; font-weight: 700; font-size: 12.5px;
+    padding: 5px 12px; border-radius: 999px; cursor: pointer;
+    transition: background .14s ease, transform .14s ease;
+  }
+  .share-sum-row .link-btn:hover { background: rgba(134,239,172,0.12); transform: translateY(-1px); }
+  .share-sum-row .link-btn:active { transform: translateY(0) scale(0.97); }
+  .person-row + .person-row,
+  .person-row + .add-row,
+  .add-row + .person-row { border-top: 1px solid var(--stroke); }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800; color: #1a1130;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+    transform: rotate(-3deg);
+    transition: transform .16s cubic-bezier(.34,1.56,.64,1);
+  }
+  .avatar:hover { transform: rotate(0deg) scale(1.06); }
+  .avatar.self    { background: var(--self); }
+  .avatar.invoice { background: var(--invoice); }
+  .avatar.cash    { background: var(--cash); }
+  .person-row input.name {
+    background: transparent; border: none; outline: none;
+    color: var(--text); font: inherit; font-weight: 600; font-size: 17px;
+    padding: 0; width: 100%;
+  }
+  .person-row input.name::placeholder { color: var(--text-3); font-weight: 500; }
+
+  /* Self badge - sticker vibe */
+  .badge-self {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 999px;
+    background: var(--self-soft); color: var(--self);
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    transform: rotate(-3deg);
+    border: 1.5px dashed rgba(255,107,157,0.4);
+  }
+
+  /* Segmented control - chunkier */
+  .segmented {
+    display: inline-flex; background: rgba(255,255,255,0.05);
+    border-radius: 12px; padding: 3px; gap: 2px;
+    border: 1px solid var(--stroke);
+  }
+  .segmented button {
+    background: transparent; border: none;
+    color: var(--text-2); font: inherit; font-weight: 700; font-size: 13px;
+    padding: 6px 12px; border-radius: 10px; cursor: pointer;
+    transition: background .14s ease, color .14s ease, transform .14s ease;
+  }
+  .segmented button:hover { color: var(--text); }
+  .segmented button.active.invoice {
+    background: var(--invoice); color: #0e2925;
+    box-shadow: 0 2px 6px rgba(79,209,197,0.4);
+  }
+  .segmented button.active.cash {
+    background: var(--cash); color: #2b1e00;
+    box-shadow: 0 2px 6px rgba(251,191,36,0.4);
+  }
+
+  /* Tiny inline unit toggle (% / €) */
+  .unit-switch {
+    display: inline-flex; gap: 1px; padding: 2px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--stroke); border-radius: 9px;
+  }
+  .unit-switch button {
+    background: transparent; border: none;
+    color: var(--text-3); font: inherit; font-weight: 700; font-size: 12px;
+    padding: 3px 8px; border-radius: 6px; cursor: pointer; min-width: 26px;
+    line-height: 1.2;
+    transition: background .14s ease, color .14s ease;
+  }
+  .unit-switch button:hover { color: var(--text-2); }
+  .unit-switch button.active {
+    background: var(--verein); color: #052e17;
+    box-shadow: 0 2px 5px rgba(134,239,172,0.3);
+  }
+
+  .del-btn {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: transparent; border: none; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--text-3);
+    transition: background .14s ease, color .14s ease, transform .14s ease;
+  }
+  .del-btn:hover { background: rgba(255,107,157,0.14); color: var(--self); transform: rotate(90deg); }
+  .del-btn svg { width: 18px; height: 18px; }
+
+  /* Add row */
+  .add-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 18px; min-height: 54px; cursor: pointer;
+    color: var(--text); font: inherit; font-weight: 600; font-size: 16px;
+    background: transparent; border: none; width: 100%; text-align: left;
+    transition: background .14s ease;
+  }
+  .add-row:hover { background: rgba(255,255,255,0.03); }
+  .add-row:active { background: rgba(255,255,255,0.06); }
+  .add-row .plus {
+    width: 28px; height: 28px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--self), var(--cash));
+    color: #1a1130; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 800; line-height: 1;
+    box-shadow: 0 3px 8px rgba(255,107,157,0.35);
+    transform: rotate(-4deg);
+  }
+
+  /* Hero stat */
+  .hero-stat {
+    position: relative;
+    background: linear-gradient(135deg, #3a2b6e 0%, #4a2a5c 100%);
+    border: 1px solid var(--stroke-2);
+    border-radius: 24px; padding: 26px 26px 30px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.06);
+    overflow: hidden;
+  }
+  .hero-stat::before {
+    content: ""; position: absolute; top: -30px; right: -30px;
+    width: 140px; height: 140px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(251,191,36,0.28), transparent 70%);
+    pointer-events: none;
+  }
+  .hero-stat .k {
+    color: var(--text-2); font-size: 12.5px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .hero-stat .v {
+    font-size: 52px; font-weight: 800; letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    margin-top: 6px; line-height: 1;
+    background: linear-gradient(120deg, #ffdfa8, #ffb375);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero-stat .side {
+    color: var(--text-3); font-size: 13px; margin-top: 10px; font-weight: 500;
+  }
+
+  /* Stat grid */
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--stroke);
+    border-radius: 20px; padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 4px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.24), inset 0 1px 0 rgba(255,255,255,0.03);
+    position: relative; overflow: hidden;
+  }
+  .stat-card::after {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--accent-line, var(--text-3));
+    opacity: 0.75;
+  }
+  .stat-card.self    { --accent-line: var(--self); }
+  .stat-card.invoice { --accent-line: var(--invoice); }
+  .stat-card.cash    { --accent-line: var(--cash); }
+  .stat-card.tax     { --accent-line: var(--tax); }
+  .stat-card.verein  { --accent-line: var(--verein); grid-column: 1 / -1; }
+  .stat-card.verein[hidden] { display: none; }
+  .stat-card .icon {
+    width: 30px; height: 30px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-bottom: 6px; color: #1a1130;
+    transform: rotate(-4deg);
+  }
+  .stat-card .icon svg { width: 16px; height: 16px; }
+  .stat-card.self    .icon { background: var(--self); }
+  .stat-card.invoice .icon { background: var(--invoice); }
+  .stat-card.cash    .icon { background: var(--cash); }
+  .stat-card.tax     .icon { background: var(--tax); }
+  .stat-card.verein  .icon { background: var(--verein); font-size: 18px; }
+  .stat-card .k { font-size: 11.5px; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+  .stat-card .v {
+    font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em; color: var(--text);
+  }
+
+  /* Breakdown */
+  .breakdown-row {
+    display: grid; grid-template-columns: 40px 1fr auto;
+    gap: 14px; align-items: center; padding: 14px 20px; min-height: 60px;
+  }
+  .breakdown-row + .breakdown-row { border-top: 1px solid var(--stroke); }
+  .breakdown-row .name { font-weight: 700; font-size: 17px; }
+  .breakdown-row .kind { color: var(--text-3); font-size: 12.5px; margin-top: 2px; font-weight: 500; }
+  .breakdown-row .amount {
+    font-variant-numeric: tabular-nums; font-weight: 800; font-size: 19px;
+    text-align: right; letter-spacing: -0.015em;
+  }
+  .breakdown-row .amount .sub {
+    display: block; color: var(--text-3); font-size: 11.5px;
+    font-weight: 500; margin-top: 3px; letter-spacing: 0;
+  }
+
+  .check-line {
+    text-align: center; color: var(--text-3); font-size: 13px; padding: 14px 16px;
+    font-variant-numeric: tabular-nums; font-weight: 500;
+  }
+  .check-line.ok  { color: var(--invoice); }
+  .check-line.bad { color: var(--self); }
+
+  /* Bottom actions */
+  .actions { display: flex; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+  .btn {
+    flex: 1; min-width: 140px;
+    background: var(--card); color: var(--text);
+    border: 1px solid var(--stroke-2);
+    border-radius: 16px; padding: 14px 18px;
+    font: inherit; font-weight: 700; font-size: 16px; cursor: pointer;
+    transition: transform .14s ease, background .14s ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn:hover { background: var(--card-2); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0) scale(0.98); }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--self), var(--cash));
+    color: #1a1130; border-color: transparent;
+    box-shadow: 0 6px 16px rgba(255,107,157,0.32);
+  }
+  .btn.danger { color: var(--self); }
+  .btn svg { width: 16px; height: 16px; }
+
+  /* Notes */
+  textarea.notes {
+    width: 100%; background: transparent; border: none; outline: none;
+    color: var(--text); font: inherit; font-size: 16px; padding: 14px 20px;
+    resize: vertical; min-height: 72px;
+  }
+  textarea.notes::placeholder { color: var(--text-3); }
+
+  /* Toast */
+  .toast {
+    position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%) translateY(20px) rotate(-1deg);
+    background: linear-gradient(135deg, var(--self), var(--cash));
+    color: #1a1130;
+    padding: 12px 22px; border-radius: 999px; font-weight: 800; font-size: 15px;
+    box-shadow: 0 14px 34px rgba(0,0,0,0.45), 0 4px 12px rgba(255,107,157,0.4);
+    opacity: 0; pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0) rotate(-1deg); }
+  .toast svg { width: 18px; height: 18px; }
+
+  @media (max-width: 480px) {
+    header.top h1 { font-size: 34px; }
+    .hero-stat .v { font-size: 44px; }
+    .stat-grid { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    body { background: white; color: black; background-image: none; }
+    .no-print { display: none !important; }
+    .group, .hero-stat, .stat-card { background: white !important; border: 1px solid #ddd; box-shadow: none; color: black; }
+    .hero-stat .v, header.top h1 { -webkit-text-fill-color: black; color: black; background: none; }
+    .section-hdr { color: #555; }
+  }
+</style>
+</head>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="dots"><span class="dot a"></span><span class="dot b"></span><span class="dot c"></span></div>
+      <h1>Gagen-Abrechnung</h1>
+      <p class="sub">Eine Rechnung, viele Jonglierende — fair aufteilen mit Steuer-Rücklage.</p>
+    </div>
+    <button class="share-btn no-print" id="shareBtn" aria-label="Link kopieren">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v12"/><path d="m8 7 4-4 4 4"/>
+        <path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+      </svg>
+      Teilen
+    </button>
+  </header>
+
+  <div class="section-hdr"><span class="emo">🎪</span> Auftritt</div>
+  <div class="group">
+    <div class="row">
+      <span class="label">Bezeichnung</span>
+      <div class="val-cluster">
+        <input class="val-input wide" id="event" type="text" placeholder="Sommerfest …">
+      </div>
+    </div>
+    <div class="row">
+      <span class="label">Datum</span>
+      <div class="val-cluster">
+        <input class="val-input" id="date" type="date">
+      </div>
+    </div>
+  </div>
+
+  <div class="section-hdr"><span class="emo">💰</span> Betrag</div>
+  <div class="group">
+    <div class="row">
+      <span class="label">Gesamt</span>
+      <div class="val-cluster">
+        <input class="val-input" id="total" type="number" step="0.01" min="0" placeholder="0,00" inputmode="decimal">
+        <span class="unit">€</span>
+      </div>
+    </div>
+    <div class="row">
+      <span class="label">Steuer-Rücklage</span>
+      <div class="val-cluster">
+        <input class="val-input" id="taxrate" type="number" step="0.1" min="0" max="100" inputmode="decimal">
+        <span class="unit">%</span>
+      </div>
+    </div>
+    <div class="row">
+      <span class="label">Vereinskasse</span>
+      <div class="val-cluster">
+        <input class="val-input" id="vereinValue" type="number" step="0.01" min="0" placeholder="0" inputmode="decimal">
+        <div class="unit-switch" id="vereinModeSwitch" role="group" aria-label="Einheit">
+          <button type="button" data-mode="pct">%</button>
+          <button type="button" data-mode="eur">€</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-hdr"><span class="emo">🎩</span> Beteiligte</div>
+  <div class="group" id="peopleGroup"></div>
+
+  <div class="section-hdr"><span class="emo">🎯</span> Zu verteilen</div>
+  <div class="hero-stat">
+    <div class="k" id="sHeroLabel">Nach Vereinskasse</div>
+    <div class="v" id="sPerShare">—</div>
+    <div class="side" id="sPerShareSub">Trag Betrag und Personen ein.</div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card verein" id="sVereinCard" hidden>
+      <div class="icon">🤹</div>
+      <div class="k">Vereinskasse</div>
+      <div class="v" id="sVerein">—</div>
+    </div>
+    <div class="stat-card self">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 16 0v1"/></svg></div>
+      <div class="k">Dein Netto</div>
+      <div class="v" id="sSelfNet">—</div>
+    </div>
+    <div class="stat-card invoice">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg></div>
+      <div class="k">Rechnungssteller</div>
+      <div class="v" id="sInvoiceSum">—</div>
+    </div>
+    <div class="stat-card cash">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></div>
+      <div class="k">Bar-Auszahlung</div>
+      <div class="v" id="sCashNet">—</div>
+    </div>
+    <div class="stat-card tax">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18"/><path d="M6 7v13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7"/><path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg></div>
+      <div class="k">Rücklage Finanzamt</div>
+      <div class="v" id="sTax">—</div>
+    </div>
+  </div>
+
+  <div class="section-hdr"><span class="emo">📋</span> Aufschlüsselung</div>
+  <div class="group" id="breakdown"></div>
+  <div class="check-line" id="check">—</div>
+
+  <div class="section-hdr no-print"><span class="emo">✏️</span> Notizen</div>
+  <div class="group no-print">
+    <textarea class="notes" id="notes" placeholder="Kontonummern, Quittungen, wer bekam was …"></textarea>
+  </div>
+
+  <div class="actions no-print">
+    <button class="btn primary" id="shareBtn2">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+      Link kopieren
+    </button>
+    <button class="btn" id="print">Drucken / PDF</button>
+    <button class="btn danger" id="reset">Neu</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+  <span id="toastText">Link kopiert!</span>
+</div>
+
+<script>
+(function () {
+  const STORAGE_KEY = "gagen-abrechnung-v2";
+
+  const defaultState = () => {
+    const shares = equalShares(3);
+    return {
+      event: "",
+      date: new Date().toISOString().slice(0, 10),
+      total: 0,
+      taxrate: 42,
+      verein: { mode: "pct", value: 0 },
+      notes: "",
+      people: [
+        { name: "Ich",  kind: "self",    share: shares[0] },
+        { name: "",     kind: "invoice", share: shares[1] },
+        { name: "",     kind: "cash",    share: shares[2] },
+      ],
+    };
+  };
+
+  // Distribute 100 into n shares with 2-decimal precision (sum = 100 exactly).
+  function equalShares(n) {
+    if (n <= 0) return [];
+    const base = Math.round(10000 / n) / 100;
+    const shares = Array(n).fill(base);
+    const diff = Math.round((100 - base * n) * 100) / 100;
+    const iters = Math.abs(Math.round(diff * 100));
+    const step = diff >= 0 ? 0.01 : -0.01;
+    for (let i = 0; i < iters; i++) shares[i % n] = Math.round((shares[i % n] + step) * 100) / 100;
+    return shares;
+  }
+
+  let state = loadFromUrl() || loadFromStorage() || defaultState();
+
+  // --- persistence ------------------------------------------------------
+  function saveStorage() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} }
+  function loadFromStorage() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      return migrate(JSON.parse(raw));
+    } catch (_) { return null; }
+  }
+  function migrate(s) {
+    if (!s) return s;
+    if (Array.isArray(s.people)) {
+      s.people = s.people.map((p, i) => {
+        if (!p.kind) {
+          if (p.invoice) p = { name: p.name || "", kind: "invoice" };
+          else if (i === 0 || (p.name || "").trim().toLowerCase() === "ich") p = { name: p.name || "Ich", kind: "self" };
+          else p = { name: p.name || "", kind: "cash" };
+        }
+        return p;
+      });
+      // add default equal shares if missing on any person
+      const missingShare = s.people.some(p => p.share == null);
+      if (missingShare) {
+        const eq = equalShares(s.people.length);
+        s.people = s.people.map((p, i) => ({ ...p, share: p.share != null ? p.share : eq[i] }));
+      }
+    }
+    if (!s.verein) s.verein = { mode: "pct", value: 0 };
+    return s;
+  }
+
+  // --- URL sharing ------------------------------------------------------
+  function encodeState(s) {
+    const v = s.verein || { mode: "pct", value: 0 };
+    const c = {
+      e: s.event || "", d: s.date || "",
+      t: Number(s.total) || 0, r: Number(s.taxrate) || 0,
+      v: { m: v.mode === "eur" ? "eur" : "pct", v: Number(v.value) || 0 },
+      n: s.notes || "",
+      p: (s.people || []).map(x => ({ n: x.name || "", k: x.kind || "cash", s: Number(x.share) || 0 })),
+    };
+    return b64urlEncode(JSON.stringify(c));
+  }
+  function decodeState(str) {
+    try {
+      const c = JSON.parse(b64urlDecode(str));
+      const v = c.v && typeof c.v === "object" ? c.v : {};
+      const people = Array.isArray(c.p)
+        ? c.p.map(x => ({ name: x.n || "", kind: x.k || "cash", share: Number(x.s) || 0 }))
+        : defaultState().people;
+      const anyShare = people.some(p => p.share > 0);
+      if (!anyShare && people.length > 0) {
+        const eq = equalShares(people.length);
+        people.forEach((p, i) => { p.share = eq[i]; });
+      }
+      return {
+        event: c.e || "",
+        date: c.d || new Date().toISOString().slice(0, 10),
+        total: Number(c.t) || 0,
+        taxrate: c.r == null ? 42 : Number(c.r),
+        verein: { mode: v.m === "eur" ? "eur" : "pct", value: Number(v.v) || 0 },
+        notes: c.n || "",
+        people,
+      };
+    } catch (_) { return null; }
+  }
+  function b64urlEncode(str) {
+    return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function b64urlDecode(str) {
+    const b64 = str.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((str.length + 3) % 4);
+    return decodeURIComponent(escape(atob(b64)));
+  }
+  function loadFromUrl() {
+    const m = (location.hash || "").match(/^#s=(.+)$/);
+    return m ? decodeState(m[1]) : null;
+  }
+  function syncUrl() {
+    const newHash = "#s=" + encodeState(state);
+    if (location.hash !== newHash) history.replaceState(null, "", location.pathname + location.search + newHash);
+  }
+
+  // --- calculation ------------------------------------------------------
+  function calc() {
+    const total = Number(state.total) || 0;
+    const rate = (Number(state.taxrate) || 0) / 100;
+    const v = state.verein || { mode: "pct", value: 0 };
+    const rawVerein = v.mode === "eur" ? (Number(v.value) || 0) : total * ((Number(v.value) || 0) / 100);
+    const vereinAmount = Math.max(0, Math.min(total, rawVerein));
+    const splitTotal = Math.max(0, total - vereinAmount);
+    const n = state.people.length;
+    const shares = state.people.map(p => Math.max(0, Number(p.share) || 0));
+    const shareSum = shares.reduce((a, b) => a + b, 0);
+    const shareSumOk = Math.abs(shareSum - 100) < 0.02;
+
+    let invoiceSum = 0, cashNet = 0, selfNet = 0, tax = 0, distributed = 0;
+    const rows = state.people.map((p, i) => {
+      const gross = splitTotal * (shares[i] / 100);
+      distributed += gross;
+      if (p.kind === "invoice") {
+        invoiceSum += gross;
+        return { gross, payout: gross, tax: 0 };
+      }
+      const net = gross * (1 - rate);
+      const t = gross * rate;
+      if (p.kind === "self") selfNet += net; else cashNet += net;
+      tax += t;
+      return { gross, payout: net, tax: t };
+    });
+
+    return { total, rate, n, vereinAmount, splitTotal, invoiceSum, cashNet, selfNet, tax, rows, shares, shareSum, shareSumOk, distributed };
+  }
+
+  // --- refs -------------------------------------------------------------
+  const els = {
+    event: document.getElementById("event"),
+    date: document.getElementById("date"),
+    total: document.getElementById("total"),
+    taxrate: document.getElementById("taxrate"),
+    vereinValue: document.getElementById("vereinValue"),
+    vereinModeSwitch: document.getElementById("vereinModeSwitch"),
+    sVerein: document.getElementById("sVerein"),
+    sVereinCard: document.getElementById("sVereinCard"),
+    notes: document.getElementById("notes"),
+    peopleGroup: document.getElementById("peopleGroup"),
+    breakdown: document.getElementById("breakdown"),
+    sPerShare: document.getElementById("sPerShare"),
+    sPerShareSub: document.getElementById("sPerShareSub"),
+    sSelfNet: document.getElementById("sSelfNet"),
+    sInvoiceSum: document.getElementById("sInvoiceSum"),
+    sCashNet: document.getElementById("sCashNet"),
+    sTax: document.getElementById("sTax"),
+    check: document.getElementById("check"),
+    shareBtn: document.getElementById("shareBtn"),
+    shareBtn2: document.getElementById("shareBtn2"),
+    reset: document.getElementById("reset"),
+    print: document.getElementById("print"),
+    toast: document.getElementById("toast"),
+    toastText: document.getElementById("toastText"),
+  };
+
+  const fmt = (n) => new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(n || 0);
+  const initial = (name) => {
+    const s = (name || "").trim();
+    if (!s) return "?";
+    const parts = s.split(/\s+/);
+    return (parts[0][0] + (parts[1] ? parts[1][0] : "")).toUpperCase();
+  };
+
+  // --- render -----------------------------------------------------------
+  function renderTop() {
+    els.event.value = state.event;
+    els.date.value = state.date;
+    els.total.value = state.total || "";
+    els.taxrate.value = state.taxrate;
+    els.vereinValue.value = state.verein.value || "";
+    els.vereinValue.placeholder = state.verein.mode === "eur" ? "0,00" : "0";
+    els.vereinValue.step = state.verein.mode === "eur" ? "0.01" : "0.1";
+    renderVereinModeSwitch();
+    els.notes.value = state.notes;
+  }
+  function renderVereinModeSwitch() {
+    els.vereinModeSwitch.querySelectorAll("button").forEach(b => {
+      b.classList.toggle("active", b.dataset.mode === state.verein.mode);
+    });
+  }
+
+  function renderPeople() {
+    els.peopleGroup.innerHTML = "";
+    state.people.forEach((p, i) => {
+      const row = document.createElement("div");
+      row.className = "person-row";
+
+      const av = document.createElement("div");
+      av.className = "avatar " + p.kind;
+      av.textContent = initial(p.name);
+      row.appendChild(av);
+
+      const name = document.createElement("input");
+      name.type = "text";
+      name.className = "name";
+      name.placeholder = p.kind === "self" ? "Dein Name" : "Name eingeben";
+      name.value = p.name;
+      name.addEventListener("input", (e) => {
+        state.people[i].name = e.target.value;
+        av.textContent = initial(e.target.value);
+        persist(); renderBreakdown();
+      });
+      row.appendChild(name);
+
+      // share input
+      const shareWrap = document.createElement("span");
+      shareWrap.className = "share-cluster";
+      const shareInput = document.createElement("input");
+      shareInput.type = "number";
+      shareInput.className = "share-input";
+      shareInput.min = "0"; shareInput.max = "100"; shareInput.step = "0.01";
+      shareInput.inputMode = "decimal";
+      shareInput.value = formatShareForInput(p.share);
+      shareInput.setAttribute("aria-label", "Anteil in Prozent");
+      shareInput.addEventListener("input", (e) => {
+        const v = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+        state.people[i].share = v;
+        persist(); recalc(); renderSumRow();
+      });
+      const shareUnit = document.createElement("span");
+      shareUnit.className = "share-unit";
+      shareUnit.textContent = "%";
+      shareWrap.appendChild(shareInput);
+      shareWrap.appendChild(shareUnit);
+      row.appendChild(shareWrap);
+
+      if (p.kind === "self") {
+        const badge = document.createElement("span");
+        badge.className = "badge-self";
+        badge.textContent = "★ Du · bleibt bei dir";
+        row.appendChild(badge);
+        row.appendChild(document.createElement("span"));
+      } else {
+        const seg = document.createElement("div");
+        seg.className = "segmented";
+        [["invoice", "Rechnung"], ["cash", "Bar"]].forEach(([k, l]) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.textContent = l;
+          if (p.kind === k) b.classList.add("active", k);
+          b.addEventListener("click", () => {
+            state.people[i].kind = k;
+            persist(); renderPeople(); recalc();
+          });
+          seg.appendChild(b);
+        });
+        row.appendChild(seg);
+
+        const del = document.createElement("button");
+        del.className = "del-btn";
+        del.title = "Entfernen";
+        del.setAttribute("aria-label", "Person entfernen");
+        del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+        del.addEventListener("click", () => {
+          state.people.splice(i, 1);
+          persist(); renderPeople(); recalc();
+        });
+        row.appendChild(del);
+      }
+      els.peopleGroup.appendChild(row);
+    });
+
+    // sum indicator row
+    const sumRow = document.createElement("div");
+    sumRow.className = "share-sum-row";
+    sumRow.id = "shareSumRow";
+    sumRow.innerHTML = `
+      <span id="shareSumIcon">Σ</span>
+      <span>Summe der Anteile: <strong id="shareSumText">—</strong></span>
+      <button type="button" class="link-btn" id="rebalanceBtn">Auf 100 % skalieren</button>
+    `;
+    els.peopleGroup.appendChild(sumRow);
+    sumRow.querySelector("#rebalanceBtn").addEventListener("click", rebalanceShares);
+
+    const add = document.createElement("button");
+    add.className = "add-row";
+    add.type = "button";
+    add.innerHTML = '<span class="plus">+</span><span>Person hinzufügen</span>';
+    add.addEventListener("click", () => {
+      state.people.push({ name: "", kind: "cash", share: 0 });
+      persist(); renderPeople(); recalc();
+    });
+    els.peopleGroup.appendChild(add);
+
+    renderSumRow();
+  }
+
+  function formatShareForInput(v) {
+    const n = Number(v) || 0;
+    if (n === 0) return "0";
+    // trim trailing zeros but keep up to 2 decimals
+    return (Math.round(n * 100) / 100).toString();
+  }
+
+  function renderSumRow() {
+    const c = calc();
+    const row = document.getElementById("shareSumRow");
+    const txt = document.getElementById("shareSumText");
+    const icon = document.getElementById("shareSumIcon");
+    const btn = document.getElementById("rebalanceBtn");
+    if (!row) return;
+    const sumStr = c.shareSum.toFixed(2).replace(/\.?0+$/, "").replace(".", ",") + " %";
+    txt.textContent = sumStr;
+    row.classList.toggle("warn", !c.shareSumOk);
+    icon.textContent = c.shareSumOk ? "✓" : "⚠";
+    btn.hidden = c.shareSumOk;
+    btn.textContent = c.shareSum > 0 ? "Auf 100 % skalieren" : "Gleichmäßig verteilen";
+  }
+
+  function rebalanceShares() {
+    const shares = state.people.map(p => Math.max(0, Number(p.share) || 0));
+    const sum = shares.reduce((a, b) => a + b, 0);
+    if (sum > 0) {
+      // scale proportionally to sum = 100
+      const scaled = shares.map(s => Math.round((s * 100 / sum) * 100) / 100);
+      // fix rounding drift
+      const diff = Math.round((100 - scaled.reduce((a, b) => a + b, 0)) * 100) / 100;
+      if (Math.abs(diff) >= 0.01) {
+        const idx = scaled.findIndex(x => x > 0);
+        if (idx >= 0) scaled[idx] = Math.round((scaled[idx] + diff) * 100) / 100;
+      }
+      state.people.forEach((p, i) => { p.share = scaled[i]; });
+    } else {
+      const eq = equalShares(state.people.length);
+      state.people.forEach((p, i) => { p.share = eq[i]; });
+    }
+    persist(); renderPeople(); recalc();
+  }
+
+  function renderSummary() {
+    const c = calc();
+    els.sPerShare.textContent = c.splitTotal ? fmt(c.splitTotal) : "—";
+    if (c.splitTotal) {
+      const parts = [`auf ${c.n} ${c.n === 1 ? "Person" : "Personen"}`];
+      if (c.vereinAmount > 0) parts.push(`nach ${fmt(c.vereinAmount)} Vereinskasse`);
+      if (!c.shareSumOk) parts.push(`Σ Anteile: ${c.shareSum.toFixed(2).replace(/\.?0+$/, "").replace(".", ",")} % ⚠`);
+      els.sPerShareSub.textContent = parts.join(" · ");
+    } else {
+      els.sPerShareSub.textContent = "Trag Betrag und Personen ein.";
+    }
+    els.sSelfNet.textContent = fmt(c.selfNet);
+    els.sInvoiceSum.textContent = fmt(c.invoiceSum);
+    els.sCashNet.textContent = fmt(c.cashNet);
+    els.sTax.textContent = fmt(c.tax);
+    els.sVerein.textContent = fmt(c.vereinAmount);
+    els.sVereinCard.hidden = !(c.vereinAmount > 0);
+
+    const paid = c.invoiceSum + c.cashNet + c.selfNet + c.tax + c.vereinAmount;
+    if (c.total > 0) {
+      if (Math.abs(paid - c.total) < 0.005) {
+        els.check.className = "check-line ok";
+        els.check.textContent = `Kontrollsumme ${fmt(paid)} = ${fmt(c.total)} ✓`;
+      } else {
+        const unassigned = c.total - paid;
+        els.check.className = "check-line bad";
+        els.check.textContent = `${fmt(paid)} vs. ${fmt(c.total)} — nicht verteilt: ${fmt(unassigned)} (Anteile summieren zu ${c.shareSum.toFixed(2).replace(/\.?0+$/, "").replace(".", ",")} %)`;
+      }
+    } else {
+      els.check.className = "check-line";
+      els.check.textContent = "—";
+    }
+  }
+
+  function renderBreakdown() {
+    els.breakdown.innerHTML = "";
+    const c = calc();
+    if (!c.splitTotal && !(c.vereinAmount > 0)) {
+      const empty = document.createElement("div");
+      empty.className = "breakdown-row";
+      empty.style.color = "var(--text-3)";
+      empty.innerHTML = '<span></span><span>Noch nichts zu zeigen.</span><span></span>';
+      els.breakdown.appendChild(empty);
+      return;
+    }
+
+    if (c.vereinAmount > 0) {
+      const row = document.createElement("div");
+      row.className = "breakdown-row";
+      const badge = document.createElement("div");
+      badge.className = "avatar";
+      badge.style.background = "var(--verein)";
+      badge.style.fontSize = "18px";
+      badge.textContent = "🤹";
+      row.appendChild(badge);
+      const mid = document.createElement("div");
+      const nm = document.createElement("div"); nm.className = "name"; nm.textContent = "Vereinskasse";
+      const kd = document.createElement("div"); kd.className = "kind";
+      const share = c.total > 0 ? (c.vereinAmount / c.total * 100) : 0;
+      kd.textContent = state.verein.mode === "eur"
+        ? `fixer Betrag · ${share.toFixed(1).replace(".", ",")} % vom Gesamt`
+        : `${(Number(state.verein.value) || 0).toString().replace(".", ",")} % vom Gesamt`;
+      mid.appendChild(nm); mid.appendChild(kd);
+      row.appendChild(mid);
+      const amt = document.createElement("div");
+      amt.className = "amount";
+      amt.innerHTML = `${fmt(c.vereinAmount)}<span class="sub">vor Aufteilung abgezweigt</span>`;
+      row.appendChild(amt);
+      els.breakdown.appendChild(row);
+    }
+
+    if (!c.splitTotal) return;
+    state.people.forEach((p, i) => {
+      const r = c.rows[i];
+      const shareStr = (Number(p.share) || 0).toString().replace(".", ",");
+      const row = document.createElement("div");
+      row.className = "breakdown-row";
+
+      const av = document.createElement("div");
+      av.className = "avatar " + p.kind;
+      av.textContent = initial(p.name);
+      row.appendChild(av);
+
+      const mid = document.createElement("div");
+      const nm = document.createElement("div"); nm.className = "name";
+      nm.textContent = p.name || (p.kind === "self" ? "Ich" : "(ohne Name)");
+      const kd = document.createElement("div"); kd.className = "kind";
+      const kindLabel =
+        p.kind === "self"    ? "★ Du · bleibt bei dir, Steuer zurückgelegt" :
+        p.kind === "invoice" ? "🧾 Rechnung · voll ausgezahlt" :
+                               "💵 bar · Steuer einbehalten";
+      kd.textContent = `${shareStr} % · ${kindLabel}`;
+      mid.appendChild(nm); mid.appendChild(kd);
+      row.appendChild(mid);
+
+      const amt = document.createElement("div");
+      amt.className = "amount";
+      if (r.gross <= 0) {
+        amt.innerHTML = `${fmt(0)}<span class="sub">kein Anteil</span>`;
+      } else if (p.kind === "invoice") {
+        amt.innerHTML = `${fmt(r.payout)}<span class="sub">Anteil ${fmt(r.gross)}</span>`;
+      } else {
+        amt.innerHTML = `${fmt(r.payout)}<span class="sub">${fmt(r.gross)} − Steuer ${fmt(r.tax)}</span>`;
+      }
+      row.appendChild(amt);
+
+      els.breakdown.appendChild(row);
+    });
+  }
+
+  function recalc() { renderSummary(); renderBreakdown(); }
+  function persist() { saveStorage(); syncUrl(); }
+
+  // --- toast + share ----------------------------------------------------
+  let toastTimer;
+  function showToast(text) {
+    els.toastText.textContent = text;
+    els.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+  }
+  async function copyLink() {
+    syncUrl();
+    const url = location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast("Link kopiert!");
+    } catch (_) {
+      const ta = document.createElement("textarea");
+      ta.value = url; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); showToast("Link kopiert!"); }
+      catch (__) { showToast("Kopieren fehlgeschlagen"); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  // --- wiring -----------------------------------------------------------
+  function bind() {
+    els.event.addEventListener("input", (e) => { state.event = e.target.value; persist(); });
+    els.date.addEventListener("input", (e) => { state.date = e.target.value; persist(); });
+    els.total.addEventListener("input", (e) => { state.total = Number(e.target.value) || 0; persist(); recalc(); });
+    els.taxrate.addEventListener("input", (e) => { state.taxrate = Number(e.target.value) || 0; persist(); recalc(); });
+    els.vereinValue.addEventListener("input", (e) => { state.verein.value = Number(e.target.value) || 0; persist(); recalc(); });
+    els.vereinModeSwitch.querySelectorAll("button").forEach(b => {
+      b.addEventListener("click", () => {
+        state.verein.mode = b.dataset.mode === "eur" ? "eur" : "pct";
+        renderVereinModeSwitch();
+        els.vereinValue.placeholder = state.verein.mode === "eur" ? "0,00" : "0";
+        els.vereinValue.step = state.verein.mode === "eur" ? "0.01" : "0.1";
+        persist(); recalc();
+      });
+    });
+    els.notes.addEventListener("input", (e) => { state.notes = e.target.value; persist(); });
+    els.shareBtn.addEventListener("click", copyLink);
+    els.shareBtn2.addEventListener("click", copyLink);
+    els.print.addEventListener("click", () => window.print());
+    els.reset.addEventListener("click", () => {
+      if (!confirm("Alle Eingaben verwerfen?")) return;
+      state = defaultState();
+      renderTop(); renderPeople(); recalc(); persist();
+    });
+    window.addEventListener("hashchange", () => {
+      const s = loadFromUrl();
+      if (!s) return;
+      state = s;
+      renderTop(); renderPeople(); recalc(); saveStorage();
+    });
+  }
+
+  bind();
+  renderTop();
+  renderPeople();
+  recalc();
+  syncUrl();
+})();
+</script>
+</html>
